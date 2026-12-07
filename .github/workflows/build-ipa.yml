@@ -1,0 +1,21 @@
+name: Build IPA
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          xcodebuild -project AirSurf.xcodeproj -target AirSurf \
+            -configuration Release -sdk appletvos \
+            SYMROOT="$PWD/build" \
+            AIRSURF_BUNDLE_ID=com.example.airsurf \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+          mkdir Payload
+          cp -R build/Release-appletvos/*.app Payload/
+          zip -qry AirSurf.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AirSurf-ipa
+          path: AirSurf.ipa
